@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RailMind AI — Intelligent Railway Control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+<!-- BOOT SCREEN -->
+<div id="boot-screen">
+  <div class="boot-logo">
+    <svg width="64" height="64" viewBox="0 0 64 64"><rect x="8" y="28" width="48" height="8" rx="4" fill="#00f5d4"/><rect x="20" y="18" width="24" height="28" rx="6" fill="none" stroke="#00f5d4" stroke-width="2"/><circle cx="22" cy="46" r="4" fill="#00f5d4"/><circle cx="42" cy="46" r="4" fill="#00f5d4"/><path d="M32 8 L32 18" stroke="#ff6b35" stroke-width="2" stroke-dasharray="3"/></svg>
+    <span>RailMind AI</span>
+  </div>
+  <div class="boot-bar"><div class="boot-fill" id="boot-fill"></div></div>
+  <div class="boot-status" id="boot-status">Initializing neural network...</div>
+</div>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <svg width="32" height="32" viewBox="0 0 64 64"><rect x="8" y="28" width="48" height="8" rx="4" fill="#00f5d4"/><rect x="20" y="18" width="24" height="28" rx="6" fill="none" stroke="#00f5d4" stroke-width="2"/><circle cx="22" cy="46" r="4" fill="#00f5d4"/><circle cx="42" cy="46" r="4" fill="#00f5d4"/></svg>
+    <div><div class="logo-name">RailMind</div><div class="logo-sub">AI Control v2.0</div></div>
+  </div>
+  <div class="nav-section">CORE</div>
+  <button class="nav-btn active" data-page="dashboard">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5" fill="none"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5" fill="none"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5" fill="none"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+    Dashboard
+  </button>
+  <button class="nav-btn" data-page="map">
+    <svg viewBox="0 0 24 24"><path d="M9 20L3 17V4l6 3m0 13V7M9 7l6-3m-6 13l6 3m0-16v13m0-13l6 3v13l-6-3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>
+    Live Map
+  </button>
+  <button class="nav-btn" data-page="trains">
+    <svg viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="10" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="8" cy="18" r="1.5" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="16" cy="18" r="1.5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M4 11h16M8 8V6M16 8V6" stroke="currentColor" stroke-width="1.5"/></svg>
+    Fleet Monitor
+  </button>
+  <div class="nav-section">AI ENGINE</div>
+  <button class="nav-btn" data-page="predict">
+    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 12l3 3 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    AI Predictor
+  </button>
+  <button class="nav-btn" data-page="routes">
+    <svg viewBox="0 0 24 24"><path d="M3 12h18M12 3l9 9-9 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+    Route Optimizer
+  </button>
+  <div class="nav-section">ANALYTICS</div>
+  <button class="nav-btn" data-page="analytics">
+    <svg viewBox="0 0 24 24"><path d="M3 20l4-8 4 4 4-10 4 6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Analytics
+  </button>
+  <button class="nav-btn" data-page="alerts">
+    <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+    Alert Center
+    <span class="nav-badge" id="alert-badge">4</span>
+  </button>
+  <div class="sidebar-bottom">
+    <div class="connection-status" id="conn-status">
+      <span class="conn-dot"></span> LIVE
+    </div>
+    <div class="system-time" id="sys-time">--:--:--</div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main id="main">
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="sidebar-toggle">☰</button>
+      <div class="page-title" id="page-title">Dashboard</div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-kpi" id="tb-ontime">
+        <span class="kpi-label">On-Time</span>
+        <span class="kpi-val" id="tb-ontime-val">—</span>
+      </div>
+      <div class="topbar-kpi">
+        <span class="kpi-label">Active Trains</span>
+        <span class="kpi-val" id="tb-trains-val">—</span>
+      </div>
+      <div class="topbar-kpi">
+        <span class="kpi-label">Alerts</span>
+        <span class="kpi-val alert-val" id="tb-alerts-val">—</span>
+      </div>
+      <button class="emergency-btn" id="global-emergency">⚠ EMERGENCY</button>
+    </div>
+  </header>
+
+  <!-- PAGES -->
+  <!-- ── DASHBOARD ────────────────────── -->
+  <section class="page active" id="page-dashboard">
+    <div class="kpi-grid">
+      <div class="kpi-card accent-teal">
+        <div class="kpi-icon">🚆</div>
+        <div class="kpi-body">
+          <div class="kpi-number" id="kpi-trains">8</div>
+          <div class="kpi-name">Active Trains</div>
+          <div class="kpi-trend up">↑ 2 vs yesterday</div>
+        </div>
+        <canvas class="kpi-spark" id="spark-trains" width="80" height="40"></canvas>
+      </div>
+      <div class="kpi-card accent-green">
+        <div class="kpi-icon">✅</div>
+        <div class="kpi-body">
+          <div class="kpi-number" id="kpi-ontime">—%</div>
+          <div class="kpi-name">On-Time Rate</div>
+          <div class="kpi-trend up" id="kpi-ontime-trend">↑ 3.2% this week</div>
+        </div>
+        <canvas class="kpi-spark" id="spark-ontime" width="80" height="40"></canvas>
+      </div>
+      <div class="kpi-card accent-orange">
+        <div class="kpi-icon">⚠️</div>
+        <div class="kpi-body">
+          <div class="kpi-number" id="kpi-delayed">2</div>
+          <div class="kpi-name">Delayed Trains</div>
+          <div class="kpi-trend down">↓ 1 vs yesterday</div>
+        </div>
+        <canvas class="kpi-spark" id="spark-delayed" width="80" height="40"></canvas>
+      </div>
+      <div class="kpi-card accent-blue">
+        <div class="kpi-icon">👥</div>
+        <div class="kpi-body">
+          <div class="kpi-number" id="kpi-pax">—</div>
+          <div class="kpi-name">Live Passengers</div>
+          <div class="kpi-trend up">↑ 8% vs avg</div>
+        </div>
+        <canvas class="kpi-spark" id="spark-pax" width="80" height="40"></canvas>
+      </div>
+      <div class="kpi-card accent-purple">
+        <div class="kpi-icon">⚡</div>
+        <div class="kpi-body">
+          <div class="kpi-number" id="kpi-speed">—</div>
+          <div class="kpi-name">Avg Speed (km/h)</div>
+          <div class="kpi-trend">→ stable</div>
+        </div>
+        <canvas class="kpi-spark" id="spark-speed" width="80" height="40"></canvas>
+      </div>
+      <div class="kpi-card accent-cyan">
+        <div class="kpi-icon">🛤️</div>
+        <div class="kpi-body">
+          <div class="kpi-number" id="kpi-util">—%</div>
+          <div class="kpi-name">Track Utilization</div>
+          <div class="kpi-trend up">↑ optimal</div>
+        </div>
+        <canvas class="kpi-spark" id="spark-util" width="80" height="40"></canvas>
+      </div>
+    </div>
+
+    <div class="dashboard-row">
+      <div class="card chart-card large">
+        <div class="card-header">
+          <span>24-Hour Train Flow</span>
+          <span class="card-tag live">● LIVE</span>
+        </div>
+        <canvas id="chart-flow" height="180"></canvas>
+      </div>
+      <div class="card chart-card">
+        <div class="card-header">
+          <span>Delay Causes</span>
+        </div>
+        <canvas id="chart-causes" height="180"></canvas>
+        <div id="causes-legend"></div>
+      </div>
+    </div>
+
+    <div class="dashboard-row">
+      <div class="card chart-card">
+        <div class="card-header"><span>Zone Utilization</span></div>
+        <canvas id="chart-zones" height="160"></canvas>
+      </div>
+      <div class="card chart-card large">
+        <div class="card-header"><span>30-Day On-Time Performance</span></div>
+        <canvas id="chart-perf" height="160"></canvas>
+      </div>
+    </div>
+
+    <!-- AI Neural Network Visualizer -->
+    <div class="card neural-card">
+      <div class="card-header">
+        <span>AI Neural Network — Live Inference</span>
+        <span class="card-tag">94.7% Accuracy</span>
+      </div>
+      <div class="neural-container">
+        <canvas id="neural-canvas" width="900" height="220"></canvas>
+        <div class="neural-labels">
+          <span>Input Layer</span><span>Hidden L1</span><span>Hidden L2</span><span>Output</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── LIVE MAP ────────────────────── -->
+  <section class="page" id="page-map">
+    <div class="map-layout">
+      <div class="map-wrapper">
+        <div class="card map-card">
+          <div class="card-header">
+            <span>Live Network Map — India Rail</span>
+            <div class="map-legend">
+              <span class="leg clear">■ Clear</span>
+              <span class="leg congested">■ Congested</span>
+              <span class="leg blocked">■ Blocked</span>
+            </div>
+          </div>
+          <canvas id="map-canvas" width="860" height="560"></canvas>
+        </div>
+      </div>
+      <div class="map-sidebar">
+        <div class="card">
+          <div class="card-header"><span>Track Status</span></div>
+          <div id="track-list"></div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <div class="card-header"><span>Selected Train</span></div>
+          <div id="selected-train-detail">
+            <div class="placeholder-text">Click a train on the map</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FLEET MONITOR ─────────────── -->
+  <section class="page" id="page-trains">
+    <div class="card">
+      <div class="card-header">
+        <span>Fleet Monitor</span>
+        <div class="filter-pills">
+          <button class="pill active" data-filter="all">All</button>
+          <button class="pill" data-filter="express">Express</button>
+          <button class="pill" data-filter="local">Local</button>
+          <button class="pill" data-filter="freight">Freight</button>
+          <button class="pill" data-filter="metro">Metro</button>
+        </div>
+      </div>
+      <div class="train-grid" id="train-grid"></div>
+    </div>
+  </section>
+
+  <!-- ── AI PREDICTOR ──────────────── -->
+  <section class="page" id="page-predict">
+    <div class="predict-layout">
+      <div class="card predict-form-card">
+        <div class="card-header"><span>Delay Prediction Engine</span><span class="card-tag">ML Model v3</span></div>
+        <div class="form-group">
+          <label>Select Train</label>
+          <select id="pred-train" class="form-select">
+            <option value="">— Choose train —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Select Track</label>
+          <select id="pred-track" class="form-select">
+            <option value="">— Choose track —</option>
+          </select>
+        </div>
+        <button class="btn-primary" id="run-prediction">Run AI Prediction</button>
+        <div id="pred-result" class="pred-result hidden"></div>
+      </div>
+      <div class="card predict-visual-card">
+        <div class="card-header"><span>Prediction Confidence Breakdown</span></div>
+        <canvas id="pred-radar" width="380" height="320"></canvas>
+        <div id="pred-factors"></div>
+      </div>
+    </div>
+
+    <!-- Historical Accuracy -->
+    <div class="card" style="margin-top:16px">
+      <div class="card-header"><span>Model Performance History</span></div>
+      <canvas id="pred-history" height="140"></canvas>
+    </div>
+  </section>
+
+  <!-- ── ROUTE OPTIMIZER ───────────── -->
+  <section class="page" id="page-routes">
+    <div class="route-layout">
+      <div class="card">
+        <div class="card-header"><span>Smart Route Optimizer</span><span class="card-tag">Dijkstra + ML</span></div>
+        <div class="form-group">
+          <label>Train ID</label>
+          <select id="opt-train" class="form-select"></select>
+        </div>
+        <div class="route-pair">
+          <div class="form-group">
+            <label>Origin Station</label>
+            <select id="opt-origin" class="form-select"></select>
+          </div>
+          <div class="route-arrow">→</div>
+          <div class="form-group">
+            <label>Destination</label>
+            <select id="opt-dest" class="form-select"></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Priority Level: <span id="priority-val">3</span></label>
+          <input type="range" id="opt-priority" min="1" max="5" value="3" class="slider">
+        </div>
+        <button class="btn-primary" id="run-optimize">Optimize Route</button>
+      </div>
+      <div id="route-results" class="card hidden">
+        <div class="card-header"><span>Route Recommendations</span><span class="card-tag success" id="route-confidence"></span></div>
+        <div id="route-best"></div>
+        <div id="route-alts"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-header"><span>Network Route Visualizer</span></div>
+      <canvas id="route-canvas" width="860" height="300"></canvas>
+    </div>
+  </section>
+
+  <!-- ── ANALYTICS ─────────────────── -->
+  <section class="page" id="page-analytics">
+    <div class="analytics-grid">
+      <div class="card span2">
+        <div class="card-header"><span>30-Day Performance Trend</span></div>
+        <canvas id="an-perf" height="160"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-header"><span>Delay Distribution</span></div>
+        <canvas id="an-delay" height="200"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-header"><span>Zone Traffic Heatmap</span></div>
+        <canvas id="an-heat" height="200"></canvas>
+      </div>
+      <div class="card span2">
+        <div class="card-header"><span>Passenger Load by Train Type</span></div>
+        <canvas id="an-pax" height="150"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── ALERTS ─────────────────────── -->
+  <section class="page" id="page-alerts">
+    <div class="alerts-layout">
+      <div class="card alerts-card">
+        <div class="card-header">
+          <span>Alert Center</span>
+          <button class="btn-secondary" id="ack-all-btn">Acknowledge All</button>
+        </div>
+        <div id="alerts-list"></div>
+      </div>
+      <div class="card alerts-stats">
+        <div class="card-header"><span>Alert Statistics</span></div>
+        <canvas id="alerts-chart" height="200"></canvas>
+        <div id="alert-counts"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- TOAST -->
+<div id="toast-container"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
